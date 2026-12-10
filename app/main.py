@@ -145,8 +145,19 @@ async def api_pruefen(datei: UploadFile = File(...)):
 
 
 @app.get("/healthz")
-def healthz():
-    return {"ok": True}
+def healthz(deep: int = 0):
+    if not deep:
+        return {"ok": True}
+    # Self-test: build a ZUGFeRD XML and run it through XSD + Schematron.
+    sample = {"number": "TEST-1", "issue_date": "2026-01-15", "delivery_date": "2026-01-15",
+              "payment_terms": "Zahlbar sofort",
+              "seller": {"name": "Test GmbH", "street": "Teststr. 1", "zip": "10115", "city": "Berlin",
+                         "vat_id": "DE123456789"},
+              "buyer": {"name": "Kunde AG", "street": "Weg 2", "zip": "80331", "city": "München"},
+              "lines": [{"name": "Test", "quantity": "1", "price": "100", "vat_rate": "19"}]}
+    r = validate(build_cii_xml(sample))
+    return {"ok": r.status == "gueltig", "status": r.status, "profile": r.profile,
+            "findings": [f.code for f in r.findings]}
 
 
 # ------------------------------------------------------- registration ----
