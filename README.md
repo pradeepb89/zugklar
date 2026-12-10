@@ -44,7 +44,7 @@ Ohne `DATABASE_URL` wird SQLite unter `data/` verwendet.
 
 ## Deployment (Vercel)
 
-* `api/index.py` stellt die FastAPI-App bereit, `vercel.json` leitet alle Pfade dorthin.
+* `api/index.py` stellt die FastAPI-App bereit (Vercel-Framework „FastAPI“), Region `fra1` (Frankfurt).
 * Umgebungsvariablen:
   * `SECRET_KEY` – Pflicht, langer Zufallswert (Sitzungs-Cookies).
   * `DATABASE_URL` – Postgres (z. B. Neon aus dem Vercel Marketplace). Ohne diese Variable läuft die App im
