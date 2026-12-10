@@ -1,0 +1,10 @@
+<form class="dropzone {{ 'compact' if compact }}" action="/pruefen" method="post" enctype="multipart/form-data" data-dropzone>
+  <input type="file" name="datei" id="datei" accept=".pdf,.xml,application/pdf,text/xml,application/xml" required>
+  <label for="datei">
+    <span class="dz-icon">⇪</span>
+    <strong>PDF oder XML hierher ziehen</strong>
+    <span class="muted">oder klicken, um eine Datei auszuwählen (max. {{ settings.max_upload_mb }} MB)</span>
+  </label>
+  <div class="dz-busy">Wird geprüft …</div>
+</form>
+<p class="small muted">Ihre Datei wird nur für die Prüfung verarbeitet und nicht gespeichert.</p>

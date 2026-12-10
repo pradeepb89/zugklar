@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth card">
+  {% if mode == 'registrieren' %}
+  <h1>Kostenloses Konto anlegen</h1>
+  <p class="muted">Für Ihren Posteingang, den ZUGFeRD-Konverter und den DATEV-Export.</p>
+  {% else %}
+  <h1>Anmelden</h1>
+  {% endif %}
+  {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+  <form method="post" action="/{{ mode }}">
+    {% if mode == 'registrieren' %}
+    <label>Firma<input name="firma" required value="{{ form.firma if form }}" autocomplete="organization"></label>
+    <label>Ihr Name<input name="name" value="{{ form.name if form }}" autocomplete="name"></label>
+    {% else %}
+    <input type="hidden" name="weiter" value="{{ weiter or '/app' }}">
+    {% endif %}
+    <label>E-Mail<input type="email" name="email" required value="{{ form.email if form }}" autocomplete="email"></label>
+    <label>Passwort<input type="password" name="passwort" required minlength="{{ 8 if mode == 'registrieren' else 1 }}" autocomplete="{{ 'new-password' if mode == 'registrieren' else 'current-password' }}"></label>
+    <button class="btn btn-block">{{ 'Konto anlegen' if mode == 'registrieren' else 'Anmelden' }}</button>
+  </form>
+  <p class="small">
+    {% if mode == 'registrieren' %}Schon registriert? <a href="/anmelden">Anmelden</a>
+    {% else %}Noch kein Konto? <a href="/registrieren">Kostenlos registrieren</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

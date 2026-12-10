@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Einstellungen – {{ settings.product_name }}{% endblock %}
+{% block content %}
+<h1>Einstellungen</h1>
+<form method="post" class="settings">
+  <fieldset>
+    <legend>Firma</legend>
+    <label class="full">Firmenname<input name="firma" value="{{ org.name }}"></label>
+  </fieldset>
+  {% with who='seller', title='Absenderdaten für ZUGFeRD-Rechnungen', d={'seller': seller} %}{% include "_party_fields.html" %}{% endwith %}
+  <fieldset>
+    <legend>DATEV</legend>
+    <label>Beraternummer<input name="berater_nr" value="{{ org.berater_nr }}" inputmode="numeric" maxlength="7"></label>
+    <label>Mandantennummer<input name="mandant_nr" value="{{ org.mandant_nr }}" inputmode="numeric" maxlength="5"></label>
+    <label>Kontenrahmen<select name="skr">{% for s in ['SKR03','SKR04'] %}<option {{ 'selected' if org.skr == s }}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Wirtschaftsjahr beginnt im<select name="wj_beginn_monat">{% for m in months %}<option value="{{ loop.index }}" {{ 'selected' if org.wj_beginn_monat == loop.index }}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Sachkontenlänge<input name="sachkontenlaenge" value="{{ org.sachkontenlaenge }}" inputmode="numeric"></label>
+    <label>Debitor (Sammelkonto)<input name="konto_debitor" value="{{ acc.debitor }}"></label>
+    <label>Kreditor (Sammelkonto)<input name="konto_kreditor" value="{{ acc.kreditor }}"></label>
+    <label>Erlöse 19 %<input name="konto_erloes_19" value="{{ acc.erloes_19 }}"></label>
+    <label>Erlöse 7 %<input name="konto_erloes_7" value="{{ acc.erloes_7 }}"></label>
+    <label>Erlöse steuerfrei / § 13b<input name="konto_erloes_0" value="{{ acc.erloes_0 }}"></label>
+    <label>Aufwand (Eingangsrechnungen)<input name="konto_aufwand" value="{{ acc.aufwand }}"></label>
+    <p class="small muted full">Die Konten stimmen Sie am besten einmal mit Ihrer Kanzlei ab.</p>
+  </fieldset>
+  <fieldset>
+    <legend>E-Mail-Postfach (bald verfügbar)</legend>
+    <p class="full">Ihre persönliche Adresse für Lieferantenrechnungen: <code>rechnungen@{{ org.slug }}.{{ settings.app_domain }}</code><br>
+    <span class="small muted">Richten Sie in Outlook eine Weiterleitung ein. Eingehende XRechnungen werden automatisch geprüft, im Posteingang abgelegt und Sie erhalten eine lesbare PDF-Ansicht zurück.</span></p>
+  </fieldset>
+  <button class="btn">Speichern</button>
+</form>
+{% endblock %}

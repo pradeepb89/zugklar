@@ -1,0 +1,55 @@
+{# Readable invoice view, similar to the ELSTER E-Rechnungs-Viewer #}
+<section class="card invoice-view">
+  <div class="iv-head">
+    <div>
+      <div class="small muted">{{ fields.type_label or 'Rechnung' }}</div>
+      <h2>Nr. {{ fields.number or '–' }}</h2>
+    </div>
+    <div class="iv-dates">
+      <div><span class="muted">Rechnungsdatum</span> {{ fields.issue_date|de_date }}</div>
+      {% if fields.delivery_date %}<div><span class="muted">Leistungsdatum</span> {{ fields.delivery_date|de_date }}</div>{% endif %}
+      {% if fields.period_start %}<div><span class="muted">Leistungszeitraum</span> {{ fields.period_start|de_date }} – {{ fields.period_end|de_date }}</div>{% endif %}
+      {% if fields.due_date %}<div><span class="muted">Fällig am</span> {{ fields.due_date|de_date }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="iv-parties">
+    {% for who, label in [('seller','Verkäufer / Leistender'), ('buyer','Käufer / Empfänger')] %}
+    {% set p = fields[who] or {} %}
+    <div>
+      <div class="small muted">{{ label }}</div>
+      <b>{{ p.name or '–' }}</b><br>
+      {% if p.street %}{{ p.street }}<br>{% endif %}
+      {{ p.zip }} {{ p.city }} {{ p.country }}<br>
+      {% if p.vat_id %}<span class="muted">USt-IdNr.</span> {{ p.vat_id }}<br>{% endif %}
+      {% if p.tax_number %}<span class="muted">Steuernr.</span> {{ p.tax_number }}<br>{% endif %}
+      {% if p.email %}<span class="muted">E-Mail</span> {{ p.email }}{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if fields.buyer_reference or fields.order_reference %}
+  <p class="small">{% if fields.buyer_reference %}<span class="muted">Käuferreferenz / Leitweg-ID:</span> {{ fields.buyer_reference }} {% endif %}
+  {% if fields.order_reference %}<span class="muted">Bestellnummer:</span> {{ fields.order_reference }}{% endif %}</p>
+  {% endif %}
+  <table class="lines">
+    <thead><tr><th>#</th><th>Bezeichnung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">USt</th><th class="num">Netto</th></tr></thead>
+    <tbody>
+    {% for l in fields.lines %}
+      <tr><td>{{ loop.index }}</td><td>{{ l.name }}</td><td class="num">{{ l.quantity }} {{ units.get(l.unit, l.unit) }}</td><td class="num">{{ l.price|eur }}</td><td class="num">{{ l.vat_rate }} %</td><td class="num">{{ l.net|eur }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="iv-totals">
+    <table>
+      <tr><td>Summe netto</td><td class="num">{{ fields.net_total|eur }} {{ fields.currency }}</td></tr>
+      {% for v in fields.vat_breakdown %}
+      <tr><td>USt {{ v.rate }} % auf {{ v.basis|eur }}{% if v.exemption_reason %} <span class="small muted">({{ v.exemption_reason }})</span>{% endif %}</td><td class="num">{{ v.tax|eur }} {{ fields.currency }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>Gesamtbetrag</td><td class="num">{{ fields.gross_total|eur }} {{ fields.currency }}</td></tr>
+      {% if fields.due_payable and fields.due_payable != fields.gross_total %}<tr><td>Zahlbetrag</td><td class="num">{{ fields.due_payable|eur }} {{ fields.currency }}</td></tr>{% endif %}
+    </table>
+  </div>
+  {% if fields.iban or fields.payment_terms %}
+  <p class="small">{% if fields.payment_terms %}{{ fields.payment_terms }}<br>{% endif %}{% if fields.iban %}<span class="muted">IBAN</span> {{ fields.iban }}{% if fields.bic %} · <span class="muted">BIC</span> {{ fields.bic }}{% endif %}{% endif %}</p>
+  {% endif %}
+  {% for n in fields.notes %}{% if n %}<p class="small muted">{{ n }}</p>{% endif %}{% endfor %}
+</section>

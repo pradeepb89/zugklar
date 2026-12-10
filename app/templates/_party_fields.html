@@ -1,0 +1,18 @@
+{% set p = d[who] or {} %}
+<fieldset>
+  <legend>{{ title }}</legend>
+  <label class="full">Name / Firma<input name="{{ who }}_name" value="{{ p.name or '' }}"></label>
+  <label class="full">Straße und Hausnummer<input name="{{ who }}_street" value="{{ p.street or '' }}"></label>
+  <label>PLZ<input name="{{ who }}_zip" value="{{ p.zip or '' }}" inputmode="numeric"></label>
+  <label>Ort<input name="{{ who }}_city" value="{{ p.city or '' }}"></label>
+  <label>Land<input name="{{ who }}_country" value="{{ p.country or 'DE' }}" maxlength="2"></label>
+  <label>USt-IdNr.<input name="{{ who }}_vat_id" value="{{ p.vat_id or '' }}" placeholder="DE123456789"></label>
+  {% if who == 'seller' %}
+  <label>Steuernummer<input name="seller_tax_number" value="{{ p.tax_number or '' }}"></label>
+  <label>E-Mail<input name="seller_email" value="{{ p.email or '' }}" type="email"></label>
+  <label>Ansprechpartner<input name="seller_contact" value="{{ p.contact or '' }}"></label>
+  <label>Telefon<input name="seller_phone" value="{{ p.phone or '' }}"></label>
+  {% else %}
+  <label>E-Mail<input name="buyer_email" value="{{ p.email or '' }}" type="email"></label>
+  {% endif %}
+</fieldset>

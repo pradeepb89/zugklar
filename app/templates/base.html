@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ settings.product_name }} – E-Rechnung einfach prüfen und erstellen{% endblock %}</title>
+<meta name="description" content="{% block description %}E-Rechnung kostenlos prüfen: XRechnung und ZUGFeRD per Drag & Drop validieren. ZUGFeRD aus Word- und Excel-PDFs erstellen, DATEV-Export für den Steuerberater.{% endblock %}">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f4c5c'/><path d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ '/app' if user else '/' }}"><span class="logo">✓</span>{{ settings.product_name }}</a>
+    <nav>
+      {% if user %}
+        <a href="/app" class="{{ 'active' if request.url.path == '/app' or request.url.path.startswith('/app/rechnung') }}">Posteingang</a>
+        <a href="/app/konverter" class="{{ 'active' if request.url.path.startswith('/app/konverter') }}">Konverter</a>
+        <a href="/app/datev" class="{{ 'active' if request.url.path.startswith('/app/datev') }}">DATEV-Export</a>
+        <a href="/pruefen">Prüfen</a>
+        <a href="/app/einstellungen" class="{{ 'active' if request.url.path.startswith('/app/einstellungen') }}">Einstellungen</a>
+        <a href="/abmelden" class="muted">Abmelden</a>
+      {% else %}
+        <a href="/pruefen">Kostenlos prüfen</a>
+        <a href="/anmelden">Anmelden</a>
+        <a href="/registrieren" class="btn btn-small">Kostenlos registrieren</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% if settings.is_demo_storage %}
+<div class="demo-banner">Testbetrieb: Daten werden auf diesem Server nicht dauerhaft gespeichert.</div>
+{% endif %}
+<main class="wrap">
+  {% if flash %}<div class="flash flash-{{ flash.kind }}">{{ flash.msg }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <span>© {{ settings.product_name }}</span>
+    <span>Prüfregeln: KoSIT XRechnung 3.0 (Schematron 2.6.0), CEN EN 16931 (1.3.16), ZUGFeRD 2.5.2 / Factur-X 1.09.2</span>
+    <span>Keine Steuerberatung. Bei Zweifelsfällen Steuerberater fragen.</span>
+  </div>
+</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

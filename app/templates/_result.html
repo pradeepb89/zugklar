@@ -1,0 +1,51 @@
+{# expects: result (ValidationResult or dict-like report), fields, pflicht #}
+{% set st = result.status %}
+<section class="result result-{{ st }}">
+  <div class="result-head">
+    <span class="result-icon">{% if st == 'gueltig' %}✓{% elif st == 'warnung' %}!{% else %}✕{% endif %}</span>
+    <div>
+      <div class="result-status">{{ result.status_label }}</div>
+      <div class="result-headline">{{ result.headline }}</div>
+      <div class="small muted">Format: {{ result.container }}{% if result.profile %} · {{ result.profile }}{% endif %}{% if result.syntax %} · Syntax {{ result.syntax }}{% endif %}</div>
+    </div>
+  </div>
+  {% if result.notes %}
+  <ul class="notes">{% for n in result.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{% set findings = result.findings %}
+{% if findings %}
+<section class="card">
+  <h3>Prüfergebnis im Detail</h3>
+  <table class="findings">
+    <thead><tr><th>Stufe</th><th>Regel</th><th>Was ist zu tun?</th></tr></thead>
+    <tbody>
+    {% for f in findings %}
+      {% set lvl = f.level if f.level is defined else f['level'] %}
+      {% set code = f.code if f.code is defined else f['code'] %}
+      {% set msg = f.message if f.message is defined else f['message'] %}
+      <tr class="lvl-{{ lvl }}">
+        <td><span class="badge badge-{{ {'error':'fehlerhaft','warning':'warnung'}.get(lvl, 'neutral') }}">{{ {'error':'Fehler','warning':'Warnung'}.get(lvl, 'Hinweis') }}</span></td>
+        <td class="mono">{{ code }}</td>
+        <td>{% if hint_for(code) %}<b>{{ hint_for(code) }}</b><br>{% endif %}<span class="small muted">{{ msg }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if pflicht %}
+<section class="card">
+  <h3>Pflichtangaben nach § 14 Abs. 4 UStG</h3>
+  <ul class="checklist">
+    {% for label, ok in pflicht %}<li class="{{ 'ok' if ok else 'missing' }}">{{ '✓' if ok else '✕' }} {{ label }}</li>{% endfor %}
+  </ul>
+  <p class="small muted">Prüft, ob die Angaben in den strukturierten Daten vorhanden sind. Inhaltliche Richtigkeit (z. B. Steuersatz) bitte selbst prüfen.</p>
+</section>
+{% endif %}
+
+{% if fields and fields.number is defined %}
+  {% include "_invoice_view.html" %}
+{% endif %}

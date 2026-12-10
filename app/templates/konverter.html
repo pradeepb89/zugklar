@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}ZUGFeRD erstellen – {{ settings.product_name }}{% endblock %}
+{% block bodyclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><a href="/app/konverter" class="small">← Konverter</a><h1>ZUGFeRD erstellen</h1></div>
+  <div class="small muted">{{ inv.filename }}</div>
+</div>
+{% for e in errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+{% if saved %}<div class="flash flash-ok">Entwurf gespeichert.</div>{% endif %}
+<div class="split">
+  <div class="split-left">
+    <iframe src="/app/rechnung/{{ inv.id }}/datei#view=FitH&navpanes=0" title="Original-PDF"></iframe>
+  </div>
+  <form class="split-right" method="post" data-converter>
+    <p class="small muted">Wir haben die Angaben aus Ihrem PDF vorausgefüllt. Bitte prüfen und ergänzen Sie sie. Gelb markierte Felder sind Pflicht.</p>
+    <fieldset>
+      <legend>Rechnung</legend>
+      <label>Rechnungsnummer<input name="number" value="{{ d.number or '' }}" required></label>
+      <label>Art
+        <select name="type_code">
+          {% for code, label in [('380','Rechnung'),('381','Gutschrift'),('384','Rechnungskorrektur'),('326','Teilrechnung'),('877','Schlussrechnung (Bau)')] %}
+          <option value="{{ code }}" {{ 'selected' if (d.type_code or '380') == code }}>{{ label }}</option>{% endfor %}
+        </select></label>
+      <label>Rechnungsdatum<input type="date" name="issue_date" value="{{ d.issue_date or '' }}" required></label>
+      <label>Liefer-/Leistungsdatum<input type="date" name="delivery_date" value="{{ d.delivery_date or '' }}"></label>
+      <label>Leistungszeitraum von<input type="date" name="period_start" value="{{ d.period_start or '' }}"></label>
+      <label>bis<input type="date" name="period_end" value="{{ d.period_end or '' }}"></label>
+      <label>Fällig am<input type="date" name="due_date" value="{{ d.due_date or '' }}"></label>
+      <label>Währung<input name="currency" value="{{ d.currency or 'EUR' }}" maxlength="3"></label>
+      <label class="full">Zahlungsbedingung<input name="payment_terms" value="{{ d.payment_terms or '' }}" placeholder="Zahlbar innerhalb von 14 Tagen ohne Abzug"></label>
+      <label>Bestellnummer<input name="order_reference" value="{{ d.order_reference or '' }}"></label>
+      <label>Käuferreferenz / Leitweg-ID<input name="buyer_reference" value="{{ d.buyer_reference or '' }}"></label>
+    </fieldset>
+    {% with who='seller', title='Ihr Unternehmen (Verkäufer)' %}{% include "_party_fields.html" %}{% endwith %}
+    {% with who='buyer', title='Kunde (Käufer)' %}{% include "_party_fields.html" %}{% endwith %}
+    <fieldset>
+      <legend>Positionen</legend>
+      <table class="line-edit" data-lines>
+        <thead><tr><th>Bezeichnung</th><th>Menge</th><th>Einheit</th><th>Einzelpreis netto</th><th>USt</th><th>%</th><th></th></tr></thead>
+        <tbody>
+        {% for l in (d.lines or [{}]) %}
+          <tr>
+            <td><input name="line_name" value="{{ l.name or '' }}"></td>
+            <td><input name="line_quantity" value="{{ l.quantity or '1' }}" inputmode="decimal" class="w-s"></td>
+            <td><select name="line_unit">{% for code, label in units.items() %}<option value="{{ code }}" {{ 'selected' if (l.unit or 'C62') == code }}>{{ label }}</option>{% endfor %}</select></td>
+            <td><input name="line_price" value="{{ l.price or '' }}" inputmode="decimal" class="w-m"></td>
+            <td><select name="line_vat_category">{% for code, label in vat_categories.items() %}<option value="{{ code }}" {{ 'selected' if (l.vat_category or 'S') == code }} title="{{ label }}">{{ code }}</option>{% endfor %}</select></td>
+            <td><input name="line_vat_rate" value="{{ l.vat_rate or '19' }}" inputmode="decimal" class="w-s"></td>
+            <td><button type="button" class="link danger" data-remove-line title="Position entfernen">✕</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <button type="button" class="btn btn-ghost btn-small" data-add-line>+ Position</button>
+      <p class="small muted">USt-Kategorie: S = Regelsatz/ermäßigt, Z = Nullsatz, E = steuerfrei, AE = Reverse Charge, K = innergemeinschaftlich, G = Ausfuhr, O = nicht steuerbar.</p>
+      <label class="full">Befreiungsgrund (nur bei E, AE, K, G, O)<input name="exemption_reason" value="{{ d.exemption_reason or '' }}"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Zahlung</legend>
+      <label>IBAN<input name="iban" value="{{ d.iban or '' }}"></label>
+      <label>BIC<input name="bic" value="{{ d.bic or '' }}"></label>
+      <label class="full">Hinweis auf der Rechnung<textarea name="note" rows="2">{{ d.note or '' }}</textarea></label>
+    </fieldset>
+    <div class="totals-box" data-totals>
+      <div><span>Netto</span><b data-total="net">{{ calc.line_total|eur if calc else '–' }}</b></div>
+      <div><span>USt</span><b data-total="tax">{{ calc.tax_total|eur if calc else '–' }}</b></div>
+      <div class="grand"><span>Gesamt</span><b data-total="gross">{{ calc.gross_total|eur if calc else '–' }}</b></div>
+      {% if d.gross_total %}<div class="small muted">Laut PDF erkannt: {{ d.gross_total|eur }}</div>{% endif %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" name="aktion" value="speichern">Entwurf speichern</button>
+      <button class="btn btn-primary" name="aktion" value="erstellen">ZUGFeRD erstellen</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

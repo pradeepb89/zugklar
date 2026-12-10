@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}DATEV-Export – {{ settings.product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>DATEV-Export</h1>
+  <div class="filters">
+    <a href="/app/datev?jahr={{ jahr - 1 }}">← {{ jahr - 1 }}</a>
+    <b>{{ jahr }}</b>
+    <a href="/app/datev?jahr={{ jahr + 1 }}">{{ jahr + 1 }} →</a>
+  </div>
+</div>
+<p class="lead">Ein Klick pro Monat: Die .zip-Datei enthält alle Belege und einen Buchungsstapel im DATEV-Format für Ihren Steuerberater.</p>
+{% if not org.berater_nr or not org.mandant_nr %}
+<div class="flash flash-warn">Tragen Sie unter <a href="/app/einstellungen">Einstellungen</a> die Berater- und Mandantennummer Ihrer Kanzlei ein, damit der Buchungsstapel direkt importiert werden kann.</div>
+{% endif %}
+<table class="inbox">
+  <thead><tr><th>Monat</th><th class="num">Eingang</th><th class="num">Ausgang</th><th class="num">Summe Eingang</th><th class="num">Summe Ausgang</th><th>Prüfung</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><b>{{ r.label }}</b></td>
+    <td class="num">{{ r.count_in }}</td>
+    <td class="num">{{ r.count_out }}</td>
+    <td class="num">{{ r.gross_in|eur }}</td>
+    <td class="num">{{ r.gross_out|eur }}</td>
+    <td>{% if r.errors %}<span class="badge badge-fehlerhaft">{{ r.errors }} fehlerhaft</span>{% elif r.count_in + r.count_out %}<span class="badge badge-gueltig">ok</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+    <td class="num">{% if r.count_in + r.count_out %}<a class="btn btn-small" href="/app/datev/{{ jahr }}/{{ r.month }}.zip">Monatsexport herunterladen</a>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">Keine Monate in diesem Jahr.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if no_date %}<p class="small muted">{{ no_date }} Rechnung(en) ohne Rechnungsdatum sind in keinem Monat enthalten.</p>{% endif %}
+<p class="small muted">Der Buchungsstapel ist ein Vorschlag (Kontenrahmen {{ org.skr }}). Bitte lassen Sie den ersten Import von Ihrer Kanzlei testen.</p>
+{% endblock %}

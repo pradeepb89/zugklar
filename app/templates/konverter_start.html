@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}ZUGFeRD-Konverter – {{ settings.product_name }}{% endblock %}
+{% block content %}
+<h1>PDF in ZUGFeRD umwandeln</h1>
+<p class="lead">Laden Sie Ihre gewohnte Rechnung als PDF hoch (aus Word, Excel oder Ihrem Programm). Wir lesen die Angaben aus, Sie prüfen sie, und mit einem Klick entsteht eine ZUGFeRD-Rechnung (Profil EN 16931).</p>
+<form class="dropzone" action="/app/konverter" method="post" enctype="multipart/form-data" data-dropzone>
+  <input type="file" name="datei" id="datei" accept=".pdf,application/pdf" required>
+  <label for="datei"><span class="dz-icon">⇪</span><strong>PDF-Rechnung hierher ziehen</strong><span class="muted">oder klicken zum Auswählen</span></label>
+  <div class="dz-busy">Wird gelesen …</div>
+</form>
+{% if drafts %}
+<h3>Offene Entwürfe</h3>
+<ul class="drafts">
+  {% for dr in drafts %}<li><a href="/app/konverter/{{ dr.id }}">{{ dr.filename or 'Entwurf' }}</a> <span class="small muted">{{ dr.created_at|de_date }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

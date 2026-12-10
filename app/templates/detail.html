@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Rechnung {{ inv.number }} – {{ settings.product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a href="/app" class="small">← Posteingang</a>
+    <h1>{{ 'Eingangsrechnung' if inv.direction == 'in' else 'Ausgangsrechnung' }} {{ inv.number }}</h1>
+    <div class="small muted">{{ inv.filename }} · hochgeladen am {{ inv.created_at|de_date }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/app/rechnung/{{ inv.id }}/datei?download=1">Datei herunterladen</a>
+    {% if inv.xml %}<a class="btn btn-ghost" href="/app/rechnung/{{ inv.id }}/xml">XML</a>{% endif %}
+    {% if inv.source == 'konverter' %}<a class="btn btn-ghost" href="/app/konverter/{{ inv.id }}">Bearbeiten</a>{% endif %}
+    <form method="post" action="/app/rechnung/{{ inv.id }}/loeschen" onsubmit="return confirm('Rechnung wirklich löschen?')"><button class="btn btn-ghost danger">Löschen</button></form>
+  </div>
+</div>
+{% set result = rep %}
+{% include "_result.html" %}
+{% endblock %}

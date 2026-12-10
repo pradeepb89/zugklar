@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block bodyclass %}landing{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>E-Rechnung prüfen.<br>In Sekunden. Ohne Anmeldung.</h1>
+    <p class="lead">Ziehen Sie eine PDF- oder XML-Rechnung in das Feld und sehen Sie sofort, ob sie als E-Rechnung gilt: XRechnung und ZUGFeRD, geprüft mit den offiziellen Regeln.</p>
+    {% set compact = true %}
+    {% include "_dropzone.html" %}
+  </div>
+  <aside class="card timeline">
+    <h3>Das gilt im B2B-Inland</h3>
+    <ol>
+      <li><b>Seit 1.1.2025</b> müssen alle Unternehmen E-Rechnungen <b>empfangen</b> können.</li>
+      <li><b>Bis 31.12.2026</b> dürfen Sie noch Papier- und PDF-Rechnungen schreiben (PDF nur mit Zustimmung des Empfängers).</li>
+      <li><b>Ab 1.1.2027</b> Pflicht zum Versand für Unternehmen mit mehr als 800.000 € Vorjahresumsatz.</li>
+      <li><b>Ab 1.1.2028</b> Pflicht für alle Unternehmen.</li>
+    </ol>
+    <p class="small muted">Ausnahmen u. a.: Kleinbetragsrechnungen bis 250 €, Fahrausweise, Kleinunternehmer beim Versand. Quellen: BMF, IHK.</p>
+  </aside>
+</section>
+
+<section class="features">
+  <div class="card">
+    <span class="badge badge-gueltig">Gültig</span>
+    <h3>Posteingang mit Ampel</h3>
+    <p>Alle Eingangs- und Ausgangsrechnungen an einem Ort. Gültig, Warnung oder Fehlerhaft sehen Sie auf einen Blick, mit Erklärung in klarem Deutsch.</p>
+  </div>
+  <div class="card">
+    <span class="badge badge-neutral">PDF → ZUGFeRD</span>
+    <h3>ZUGFeRD aus Word und Excel</h3>
+    <p>Links Ihre gewohnte PDF-Rechnung, rechts die erkannten Felder zum Korrigieren. Ein Klick auf „ZUGFeRD erstellen“ und die Rechnung ist E-Rechnungs-fähig.</p>
+  </div>
+  <div class="card">
+    <span class="badge badge-neutral">.zip</span>
+    <h3>Monatsexport für den Steuerberater</h3>
+    <p>Einmal im Monat „Monatsexport herunterladen“: Belege und DATEV-Buchungsstapel in einer Datei.</p>
+  </div>
+</section>
+
+<section class="cta card">
+  <div>
+    <h2>Läuft im Browser. Keine Installation, keine IT-Abteilung nötig.</h2>
+    <p>Für Büros, die einfach nur sichere Rechnungen wollen.</p>
+  </div>
+  <a href="/registrieren" class="btn">Kostenlos starten</a>
+</section>
+{% endblock %}

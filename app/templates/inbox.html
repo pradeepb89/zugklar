@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Posteingang – {{ settings.product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Posteingang</h1>
+  <a class="btn" href="/app/konverter">PDF in ZUGFeRD umwandeln</a>
+</div>
+
+<div class="stats">
+  <a href="/app?status=gueltig" class="stat"><span class="badge badge-gueltig">Gültig</span><b>{{ counts.get('gueltig', 0) }}</b></a>
+  <a href="/app?status=warnung" class="stat"><span class="badge badge-warnung">Warnung</span><b>{{ counts.get('warnung', 0) }}</b></a>
+  <a href="/app?status=fehlerhaft" class="stat"><span class="badge badge-fehlerhaft">Fehlerhaft</span><b>{{ counts.get('fehlerhaft', 0) }}</b></a>
+  <a href="/app?status=entwurf" class="stat"><span class="badge badge-neutral">Entwurf</span><b>{{ counts.get('entwurf', 0) }}</b></a>
+</div>
+
+<form class="upload-row card" action="/app/hochladen" method="post" enctype="multipart/form-data" data-dropzone>
+  <input type="file" name="dateien" id="dateien" multiple accept=".pdf,.xml" required>
+  <label for="dateien" class="upload-label"><b>Rechnungen hierher ziehen</b> <span class="muted">PDF oder XML, mehrere möglich</span></label>
+  <select name="richtung" aria-label="Richtung">
+    <option value="in">Eingangsrechnung (von Lieferanten)</option>
+    <option value="out">Ausgangsrechnung (an Kunden)</option>
+  </select>
+  <button class="btn">Prüfen &amp; ablegen</button>
+  <div class="dz-busy">Wird geprüft …</div>
+</form>
+
+<div class="filters">
+  <a href="/app" class="{{ 'active' if not richtung and not status }}">Alle</a>
+  <a href="/app?richtung=in" class="{{ 'active' if richtung == 'in' }}">Eingang</a>
+  <a href="/app?richtung=out" class="{{ 'active' if richtung == 'out' }}">Ausgang</a>
+</div>
+
+{% if invoices %}
+<table class="inbox">
+  <thead><tr><th>Status</th><th>Richtung</th><th>Rechnungsnr.</th><th>Datum</th><th>Geschäftspartner</th><th class="num">Brutto</th><th>Format</th></tr></thead>
+  <tbody>
+  {% for i in invoices %}
+    <tr onclick="location.href='/app/rechnung/{{ i.id }}'">
+      <td><span class="badge badge-{{ i.status if i.status != 'entwurf' else 'neutral' }}">{{ i.status_label }}</span></td>
+      <td>{{ 'Eingang' if i.direction == 'in' else 'Ausgang' }}</td>
+      <td><a href="/app/rechnung/{{ i.id }}">{{ i.number or i.filename or '–' }}</a></td>
+      <td>{{ i.issue_date|de_date }}</td>
+      <td>{{ (i.seller_name if i.direction == 'in' else i.buyer_name) or '–' }}</td>
+      <td class="num">{{ i.gross|eur }}</td>
+      <td class="small muted">{{ i.profile or ('PDF-Entwurf' if i.status == 'entwurf' else '–') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty card">
+  <p><b>Noch keine Rechnungen.</b></p>
+  <p class="muted">Ziehen Sie oben eine PDF- oder XML-Rechnung hinein oder wandeln Sie eine Word-/Excel-Rechnung im <a href="/app/konverter">Konverter</a> in ZUGFeRD um.</p>
+</div>
+{% endif %}
+{% endblock %}

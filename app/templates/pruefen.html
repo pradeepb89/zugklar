@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}E-Rechnung kostenlos prüfen – {{ settings.product_name }}{% endblock %}
+{% block content %}
+<h1>E-Rechnung prüfen</h1>
+<p class="lead">XRechnung (UBL und CII) und ZUGFeRD/Factur-X, alle Profile. Geprüft mit den offiziellen Regelwerken von KoSIT, CEN und FeRD.</p>
+{% include "_dropzone.html" %}
+{% if result %}
+  <h2 class="filename">{{ filename }}</h2>
+  {% include "_result.html" %}
+  {% if not user %}
+  <div class="card cta-inline">
+    <p><b>Rechnungen regelmäßig prüfen und ablegen?</b> Mit einem kostenlosen Konto landen alle Rechnungen im Posteingang und gehen per Klick an den Steuerberater.</p>
+    <a class="btn" href="/registrieren">Konto anlegen</a>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
